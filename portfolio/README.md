@@ -103,26 +103,29 @@ Open `css/style.css`. Everything is controlled by variables at the top (`:root`)
 
 ## 3. Deploy free on GitHub Pages
 
-1. Create a GitHub account and a new repository (for example `portfolio`).
-2. Upload the contents of the `portfolio/` folder to the repository.
-   - Easiest in the browser: on the repo page click **Add file -> Upload files**, drag in `index.html`, the `css`, `js` and `assets` folders, then **Commit changes**.
-   - Or with git:
-     ```bash
-     cd portfolio
-     git init
-     git add .
-     git commit -m "Initial portfolio"
-     git branch -M main
-     git remote add origin https://github.com/YOUR_USERNAME/portfolio.git
-     git push -u origin main
-     ```
-3. In the repository go to **Settings -> Pages**.
-4. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-5. Choose branch **main** and folder **/ (root)**, then **Save**.
-6. Wait about a minute, then reload the Pages settings - your live URL appears at the top, like:
-   `https://YOUR_USERNAME.github.io/portfolio/`
+This repo already ships a workflow (`.github/workflows/deploy-pages.yml`) that
+publishes the `portfolio/` folder for you, so you do not have to move or
+duplicate any files.
 
-> Important: `index.html` must be in the **root** of what you publish. If you upload the whole `portfolio` folder as a subfolder, either move the files to the root or set the Pages folder accordingly. The simplest path is to make the repo contents *be* the portfolio files (index.html at the top level).
+### Recommended - automatic (GitHub Actions)
+1. Push this repository to GitHub (if it is not already there).
+2. In the repository go to **Settings -> Pages**.
+3. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+4. Merge to (or push to) your default branch - the workflow runs and, when it
+   finishes, your live URL appears under **Settings -> Pages** and in the
+   Actions run summary, like `https://YOUR_USERNAME.github.io/YOUR_REPO/`.
+   - You can also trigger it manually: **Actions** tab -> *Deploy portfolio to
+     GitHub Pages* -> **Run workflow**.
+   - If your default branch is not `main`/`master`, add its name to the
+     `branches:` list at the top of the workflow file.
+
+### Alternative - manual (deploy from a branch)
+If you prefer not to use Actions, put the site files at the repository **root**
+(so `index.html` is at the top level), then **Settings -> Pages -> Build and
+deployment -> Source: Deploy from a branch**, choose your branch and the
+`/ (root)` folder, and **Save**. With a "deploy from a branch" setup, Pages
+serves the repo root, so `index.html` must live there rather than inside
+`portfolio/`.
 
 ### Custom domain (optional, later)
 In **Settings -> Pages -> Custom domain**, enter your domain and follow the DNS instructions. Add a `CNAME` record at your domain registrar pointing to `YOUR_USERNAME.github.io`.
