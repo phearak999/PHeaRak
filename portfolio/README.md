@@ -1,18 +1,19 @@
-# Chhuon Phearak - Portfolio Website
+# PHeaRak - Portfolio Website
 
-A clean, fast, fully responsive one-page portfolio for **Chhuon Phearak - Electrical & MEP Engineer**.
+A fast, fully responsive one-page portfolio for **Chhuon Phearak (PHeaRak) - Electrical & MEP Engineer**, in a bold **red-on-black** theme.
 
 Built with plain **HTML5, modern CSS3 and vanilla JavaScript** - no frameworks and no build step, so you can host it for free on GitHub Pages or Netlify.
 
 ## Features
 
 - Mobile-first, responsive layout (phone / tablet / desktop)
-- Sticky navbar that collapses into a hamburger menu on mobile
-- Light / dark mode toggle that remembers your choice
+- Fixed navbar that collapses into a slide-in hamburger menu under 995px
+- Animated hero typewriter that types and deletes your roles on a loop
 - Smooth scrolling, active-link highlighting, and subtle scroll-reveal animations
+- Circular social buttons and pill buttons with accent glow on hover
 - Accessible, semantic markup (landmarks, alt text, aria-labels, keyboard-navigable menu)
 - Contact form (Formspree) with JavaScript validation and a `mailto:` fallback
-- CSS custom properties for easy re-theming (includes a teal accent alternative)
+- One CSS variable (`--accent`) re-themes the whole site in a single edit
 
 ## Folder structure
 
@@ -94,9 +95,9 @@ Until you do this, the form automatically falls back to opening the visitor's em
 
 ### e) Re-theming (optional)
 Open `css/style.css`. Everything is controlled by variables at the top (`:root`).
-- Change the accent colour: edit `--accent` and `--accent-hover`.
-- Prefer teal? Comment the two blue lines and uncomment the two teal lines right below them.
-- Colours, spacing and fonts are all variables, so one change updates the whole site.
+- Change the accent colour in one place: edit `--accent` (default `#b74b4b`). The logo, highlights, nav underline, borders, buttons, icon outlines and glow all update together.
+- Surfaces and text are variables too (`--bg`, `--surface`, `--text`), so you can adjust the black/grey balance easily.
+- To change the roles that type in the hero, edit the `ROLES` array near the top of `js/main.js`.
 
 ---
 

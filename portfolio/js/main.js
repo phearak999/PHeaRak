@@ -1,56 +1,82 @@
 /* ==============================================================
-   Chhuon Phearak - Portfolio scripts (vanilla JS, no libraries)
+   PHeaRak - Portfolio scripts (vanilla JS, no libraries)
 
-   Features
-   1.  Theme toggle (dark / light) with localStorage memory
-   2.  Mobile hamburger menu (keyboard + Escape + click-outside)
-   3.  Sticky navbar shadow on scroll
-   4.  Active-link highlighting via IntersectionObserver (scrollspy)
-   5.  Scroll-reveal animations via IntersectionObserver
-   6.  Back-to-top button
-   7.  Contact form validation + Formspree submit + mailto fallback
+   1. Typewriter hero effect (types + deletes, blinking cursor)
+   2. Mobile hamburger menu (slide-in panel + keyboard + Escape)
+   3. Sticky header background on scroll
+   4. Active-link highlighting via IntersectionObserver (scrollspy)
+   5. Scroll-reveal animations via IntersectionObserver
+   6. Back-to-top button
+   7. Contact form validation + Formspree submit + mailto fallback
 
-   You normally will not need to edit this file - all editable text
-   lives in index.html.
+   Editable text lives in index.html. The one thing you may want to
+   tweak here is the ROLES array just below.
    ============================================================== */
 
 (function () {
   'use strict';
 
-  /* Small helpers */
   const $  = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
 
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   /* ============================================================
-     1. THEME TOGGLE
-     The initial theme is applied by the inline script in <head>
-     (prevents a flash). Here we just handle the button + memory.
+     1. TYPEWRITER EFFECT
+     << EDIT: change the roles that type in the hero here. >>
      ============================================================ */
-  const root = document.documentElement;
-  const themeToggle = $('#theme-toggle');
+  const ROLES = [
+    'Electrical and Electronics Engineer',
+    '2D Designer for MEP (Mechanical, Electrical, and Plumbing)',
+    '3D Designer for Electrical and Plumbing Systems',
+    'ELV (Extra Low Voltage) and Outdoor Dialux Lighting Designer',
+    'Youtuber | Creator | Researcher | Developer | Technology Enthusiast | Gamer | Anime Enthusiast'
+  ];
 
-  function currentTheme() {
-    return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-  }
+  const typedEl = $('#typed-text');
 
-  function syncTogglePressed() {
-    if (themeToggle) {
-      themeToggle.setAttribute('aria-pressed', String(currentTheme() === 'dark'));
+  if (typedEl) {
+    if (reduceMotion) {
+      /* No animation: just show the first role. */
+      typedEl.textContent = ROLES[0];
+    } else {
+      const TYPE_SPEED = 70;    /* ms per character typed   */
+      const DELETE_SPEED = 35;  /* ms per character deleted */
+      const HOLD_FULL = 1600;   /* pause on a complete word */
+      const HOLD_EMPTY = 350;   /* pause before next word   */
+
+      let roleIndex = 0;
+      let charIndex = 0;
+      let deleting = false;
+
+      function tick() {
+        const current = ROLES[roleIndex];
+
+        if (!deleting) {
+          charIndex++;
+          typedEl.textContent = current.slice(0, charIndex);
+          if (charIndex === current.length) {
+            deleting = true;
+            return setTimeout(tick, HOLD_FULL);
+          }
+          return setTimeout(tick, TYPE_SPEED);
+        } else {
+          charIndex--;
+          typedEl.textContent = current.slice(0, charIndex);
+          if (charIndex === 0) {
+            deleting = false;
+            roleIndex = (roleIndex + 1) % ROLES.length; /* loop */
+            return setTimeout(tick, HOLD_EMPTY);
+          }
+          return setTimeout(tick, DELETE_SPEED);
+        }
+      }
+      tick();
     }
   }
-  syncTogglePressed();
-
-  if (themeToggle) {
-    themeToggle.addEventListener('click', function () {
-      const next = currentTheme() === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('theme', next); } catch (e) { /* storage blocked */ }
-      syncTogglePressed();
-    });
-  }
 
   /* ============================================================
-     2. MOBILE MENU (hamburger)
+     2. MOBILE MENU (hamburger + slide-in panel)
      ============================================================ */
   const navToggle = $('#nav-toggle');
   const navMenu   = $('#nav-menu');
@@ -65,73 +91,53 @@
     navToggle.setAttribute('aria-expanded', 'false');
     navToggle.setAttribute('aria-label', 'Open menu');
   }
-  function isMenuOpen() {
-    return navMenu.classList.contains('is-open');
-  }
+  const isMenuOpen = () => navMenu.classList.contains('is-open');
 
   if (navToggle && navMenu) {
-    navToggle.addEventListener('click', function () {
-      isMenuOpen() ? closeMenu() : openMenu();
+    navToggle.addEventListener('click', () => (isMenuOpen() ? closeMenu() : openMenu()));
+
+    $$('.nav__link', navMenu).forEach((link) => link.addEventListener('click', closeMenu));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isMenuOpen()) { closeMenu(); navToggle.focus(); }
     });
 
-    /* Close after clicking a link */
-    $$('.nav__link, .nav__cv', navMenu).forEach((link) => {
-      link.addEventListener('click', closeMenu);
-    });
-
-    /* Close on Escape and return focus to the toggle */
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && isMenuOpen()) {
-        closeMenu();
-        navToggle.focus();
-      }
-    });
-
-    /* Close when clicking outside the menu */
-    document.addEventListener('click', function (e) {
+    document.addEventListener('click', (e) => {
       if (!isMenuOpen()) return;
-      const withinMenu   = navMenu.contains(e.target);
-      const withinToggle = navToggle.contains(e.target);
-      if (!withinMenu && !withinToggle) closeMenu();
+      if (!navMenu.contains(e.target) && !navToggle.contains(e.target)) closeMenu();
     });
 
-    /* Reset menu state if the viewport grows back to desktop */
-    window.addEventListener('resize', function () {
-      if (window.innerWidth > 860 && isMenuOpen()) closeMenu();
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 995 && isMenuOpen()) closeMenu();
     });
   }
 
   /* ============================================================
-     3. STICKY NAVBAR SHADOW ON SCROLL
+     3. STICKY HEADER + BACK-TO-TOP VISIBILITY
      ============================================================ */
-  const navbar = $('#navbar');
+  const header = $('#header');
   const toTop  = $('#to-top');
 
   function onScroll() {
     const y = window.scrollY;
-    if (navbar) navbar.classList.toggle('is-scrolled', y > 8);
+    if (header) header.classList.toggle('is-scrolled', y > 8);
     if (toTop)  toTop.classList.toggle('is-visible', y > 500);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  /* Back-to-top click */
   if (toTop) {
-    toTop.addEventListener('click', function () {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+    toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   }
 
   /* ============================================================
      4. ACTIVE-LINK HIGHLIGHTING (scrollspy)
-     Highlights the nav link for the section currently in view.
      ============================================================ */
   const sections = $$('main section[id]');
   const navLinks = $$('.nav__link');
   const linkById = {};
   navLinks.forEach((link) => {
-    const id = link.getAttribute('href').replace('#', '');
-    linkById[id] = link;
+    linkById[link.getAttribute('href').replace('#', '')] = link;
   });
 
   function setActive(id) {
@@ -141,12 +147,7 @@
 
   if ('IntersectionObserver' in window && sections.length) {
     const spy = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id);
-        });
-      },
-      /* A section counts as "active" when it crosses the upper third. */
+      (entries) => entries.forEach((entry) => { if (entry.isIntersecting) setActive(entry.target.id); }),
       { rootMargin: '-45% 0px -50% 0px', threshold: 0 }
     );
     sections.forEach((s) => spy.observe(s));
@@ -154,17 +155,15 @@
 
   /* ============================================================
      5. SCROLL-REVEAL ANIMATIONS
-     Elements with .reveal fade/slide in once when they appear.
      ============================================================ */
   const revealEls = $$('.reveal');
-
   if ('IntersectionObserver' in window && revealEls.length) {
     const revealObserver = new IntersectionObserver(
       (entries, obs) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add('is-visible');
-            obs.unobserve(entry.target); /* reveal only once */
+            obs.unobserve(entry.target);
           }
         });
       },
@@ -172,7 +171,6 @@
     );
     revealEls.forEach((el) => revealObserver.observe(el));
   } else {
-    /* No IntersectionObserver support -> just show everything. */
     revealEls.forEach((el) => el.classList.add('is-visible'));
   }
 
@@ -181,7 +179,6 @@
      ============================================================ */
   const form   = $('#contact-form');
   const status = $('#form-status');
-
   const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   function setError(fieldName, message) {
@@ -199,14 +196,13 @@
     const email   = $('#email').value.trim();
     const message = $('#message').value.trim();
 
-    if (!name)  { setError('name', 'Please enter your name.'); ok = false; }
-    else setError('name', '');
+    if (!name) { setError('name', 'Please enter your name.'); ok = false; } else setError('name', '');
 
-    if (!email)               { setError('email', 'Please enter your email.'); ok = false; }
+    if (!email) { setError('email', 'Please enter your email.'); ok = false; }
     else if (!emailRe.test(email)) { setError('email', 'Please enter a valid email address.'); ok = false; }
     else setError('email', '');
 
-    if (!message)                 { setError('message', 'Please enter a message.'); ok = false; }
+    if (!message) { setError('message', 'Please enter a message.'); ok = false; }
     else if (message.length < 10) { setError('message', 'A little more detail, please (10+ characters).'); ok = false; }
     else setError('message', '');
 
@@ -221,7 +217,6 @@
   }
 
   if (form) {
-    /* Clear an error as soon as the user fixes a field */
     ['name', 'email', 'message'].forEach((f) => {
       const el = $('#' + f);
       if (el) el.addEventListener('input', () => setError(f, ''));
@@ -240,31 +235,24 @@
       const submitBtn = $('.contact__submit', form);
       const label = submitBtn ? $('.btn__label', submitBtn) : null;
 
-      /* If the Formspree ID has not been set yet, fall back to a
-         pre-filled mailto: so the form still "works". */
+      /* If the Formspree ID is not set yet, fall back to a pre-filled mailto. */
       if (action.indexOf('YOUR_FORM_ID') !== -1) {
-        const name    = encodeURIComponent($('#name').value.trim());
-        const email   = encodeURIComponent($('#email').value.trim());
-        const message = encodeURIComponent($('#message').value.trim());
-        const body    = 'Name: ' + name + '%0D%0AEmail: ' + email + '%0D%0A%0D%0A' + message;
+        const nameVal = $('#name').value.trim();
+        const body = 'Name: ' + nameVal +
+                     '%0D%0AEmail: ' + $('#email').value.trim() +
+                     '%0D%0A%0D%0A' + encodeURIComponent($('#message').value.trim());
         window.location.href =
           'mailto:jessnophearak@gmail.com?subject=' +
-          encodeURIComponent('Portfolio contact from ' + $('#name').value.trim()) +
-          '&body=' + body;
+          encodeURIComponent('Portfolio contact from ' + nameVal) + '&body=' + body;
         setStatus('Opening your email app... (Tip: set your Formspree ID to send from here directly.)', 'success');
         return;
       }
 
-      /* Otherwise submit to Formspree via fetch (AJAX). */
       const data = new FormData(form);
       if (submitBtn) submitBtn.disabled = true;
       if (label) label.textContent = 'Sending...';
 
-      fetch(action, {
-        method: 'POST',
-        body: data,
-        headers: { Accept: 'application/json' }
-      })
+      fetch(action, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
         .then((res) => {
           if (res.ok) {
             form.reset();
@@ -277,19 +265,11 @@
             });
           }
         })
-        .catch(() => {
-          setStatus('Network error. Please email jessnophearak@gmail.com instead.', 'error');
-        })
+        .catch(() => setStatus('Network error. Please email jessnophearak@gmail.com instead.', 'error'))
         .finally(() => {
           if (submitBtn) submitBtn.disabled = false;
           if (label) label.textContent = 'Send Message';
         });
     });
   }
-
-  /* ============================================================
-     7. FOOTER YEAR (keeps the copyright current automatically)
-     Comment this out if you prefer to hard-code the year in HTML.
-     ============================================================ */
-  // (Intentionally left to the HTML - the copyright shows 2026 as written.)
 })();
