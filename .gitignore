@@ -1,0 +1,20 @@
+# Dependencies and build output live under portfolio/ and are covered by
+# portfolio/.gitignore. This file handles everything at the repo root.
+
+# Windows / macOS folder metadata
+desktop.ini
+Thumbs.db
+ehthumbs.db
+.DS_Store
+
+# Editor and tooling local state
+.vscode/
+.idea/
+*.swp
+
+# Claude Code machine-local settings (launch.json is shared, this is not)
+.claude/settings.local.json
+
+# Logs
+*.log
+npm-debug.log*
