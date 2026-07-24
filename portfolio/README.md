@@ -61,10 +61,10 @@ JSX to change wording.
 
 Useful entries:
 
-- `site` - page title, description, logo split ("PHea" + "Rak"), CV path, photo path
+- `site` - page title, description, logo split ("PHea" + "Rak"), photo path
 - `hero.roles` - the typewriter list. Add or remove strings and the loop adjusts
 - `navLinks` - nav items. The `id` must match a section `id` in the page
-- `socialLinks` - every social profile
+- `socialLinks` - the icon row. Labels only, no URLs - see "Private social icons"
 - `skills.items` - name + percent for each bar
 - `services`, `experience`, `projects`, `education`, `contact`, `footer`
 
@@ -83,15 +83,18 @@ To swap it later, overwrite the same file.
 - Keep the filename, or change `site.photo` in `data/content.ts` if you rename it.
 - A different format is fine (`.png`, `.webp`) as long as `site.photo` matches.
 
-### 3. Replace your CV
+### 3. The CV is not published
 
-`public/CV_Chhuon_Phearak.pdf` is your real CV. To update it, overwrite that file
-keeping the filename. To use a different name, update `site.cv` in
-`data/content.ts`. Both "Download CV" buttons (hero and About) point at that one
-value.
+There is deliberately no CV file in `public/`. Both buttons that used to download
+it (hero and About) are now "Request CV" buttons that scroll to the contact form,
+so no PDF path appears in the markup or the JS bundle.
 
 The site copy is written to match the CV, so if you revise the CV, check
 `data/content.ts` still agrees with it.
+
+If you ever want to publish it again, drop the PDF in `public/`, add a `cv` entry
+back to `site` in `data/content.ts`, and swap `RequestCvButton` back to an
+`<a href={site.cv} download>` in `components/Hero.tsx` and `components/About.tsx`.
 
 ### 4. Connect the contact form (Formspree)
 
@@ -120,19 +123,56 @@ commented out so the project builds without the extra dependency.
 `RESEND_API_KEY` is read on the server only. Do not prefix it with `NEXT_PUBLIC_`,
 and remember to add both variables in your host's dashboard when you deploy.
 
-### 6. Fill in the GitHub and TikTok placeholders
+### 6. Private social icons
 
-In `data/content.ts`, replace `YOUR_USERNAME` in these two entries:
+The icons in the hero, contact and footer are `<button>` elements, not links. They
+carry no `href`, no `title` and no URL of any kind, so nothing linkable ships in
+the HTML or the JS bundle. Clicking one smooth-scrolls to the contact form and
+briefly highlights it.
+
+`socialLinks` in `data/content.ts` therefore holds labels only. To add or remove an
+icon, edit that array and the matching entry in the `icons` map in
+`components/SocialLinks.tsx`. All three rows are generated from the same array.
+
+The shared click behaviour lives in `lib/scrollToContact.ts`.
+
+### 7. Swapping the Spline 3D scene
+
+The ambient 3D object behind the hero lives in `components/Spline3D.tsx`. Two
+constants at the top of that file control it:
 
 ```ts
-{ id: "github", label: "GitHub", href: "https://github.com/YOUR_USERNAME" },
-{ id: "tiktok", label: "TikTok", href: "https://www.tiktok.com/@YOUR_USERNAME" },
+const VIEWER_SRC =
+  "https://unpkg.com/@splinetool/viewer@1.12.98/build/spline-viewer.js";
+const SCENE_URL =
+  "https://prod.spline.design/m-03XS3JZ5MtY201/scene.splinecode";
 ```
 
-If you would rather not show them yet, just delete those two objects - the icon
-rows in the hero, contact and footer are generated from the same array.
+To use a different scene:
 
-### 7. Favicon
+1. In Spline, choose File > Export > Web (Spline Viewer) and copy the scene URL -
+   it ends in `.splinecode`.
+2. Paste it over `SCENE_URL`. That is normally the only change needed.
+3. Only touch `VIEWER_SRC` if you want a newer viewer release. Pin an exact
+   version rather than using `@latest`, so an upstream change cannot alter the
+   site without you noticing.
+
+Position and size are CSS, under `.hero-3d` in `app/globals.css`.
+
+The scene is deliberately defensive, because it must never cost you a visitor:
+
+- it is skipped entirely below 900px viewport width, under
+  `prefers-reduced-motion: reduce`, or when WebGL is unavailable
+- it is only fetched once the hero is near the viewport, during browser idle time
+- if it has not painted within 8 seconds it hides itself silently
+- it is `aria-hidden` and sits behind the hero content, so it never affects
+  layout, screen readers or clicking
+
+To remove the 3D entirely, delete the `<Spline3D />` line from
+`components/Hero.tsx`. The glow behind the hero is separate (`.hero-glow` and
+`.hero-blur-streak`, both pure CSS).
+
+### 8. Favicon
 
 `app/icon.svg` is what browsers actually use (Next.js picks it up automatically).
 `public/favicon.ico` is there for older clients. Replace either or both.

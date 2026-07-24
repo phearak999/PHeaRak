@@ -1,6 +1,7 @@
-import { FaEnvelope, FaLocationDot, FaPhone, FaTelegram } from "react-icons/fa6";
+import { FaEnvelope, FaLocationDot, FaPhone } from "react-icons/fa6";
 import { contact } from "@/data/content";
 import ContactForm from "./ContactForm";
+import LetsChatButton from "./LetsChatButton";
 import SocialLinks from "./SocialLinks";
 
 export default function Contact() {
@@ -18,12 +19,9 @@ export default function Contact() {
 
         <div className="contact-grid">
           <div className="contact-info" data-aos="fade-right">
-            <a
-              className="info-card"
-              href={contact.telegram}
-              target="_blank"
-              rel="noopener"
-            >
+            {/* Plain card, not a link: the Telegram profile is private. The
+                number itself stays visible as a contact detail. */}
+            <div className="info-card">
               <div className="icon">
                 <FaPhone aria-hidden="true" />
               </div>
@@ -31,7 +29,7 @@ export default function Contact() {
                 <span className="label">{contact.phoneLabel}</span>
                 <span className="value">{contact.phone}</span>
               </div>
-            </a>
+            </div>
 
             <a className="info-card" href={`mailto:${contact.email}`}>
               <div className="icon">
@@ -53,16 +51,10 @@ export default function Contact() {
               </div>
             </div>
 
+            <p className="cv-note">{contact.cvNote}</p>
+
             <div className="button">
-              <a
-                className="btn-link"
-                href={contact.telegram}
-                target="_blank"
-                rel="noopener"
-              >
-                {contact.cta}
-                <FaTelegram aria-hidden="true" />
-              </a>
+              <LetsChatButton label={contact.cta} />
             </div>
           </div>
 

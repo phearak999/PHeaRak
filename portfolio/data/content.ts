@@ -2,7 +2,7 @@
  * Single source of truth for every piece of text and every link on the site.
  * Edit this file to update the portfolio - the components read from it.
  *
- * Content mirrors CHHUON_PHEARAK_CV.pdf (public/CV_Chhuon_Phearak.pdf).
+ * Content mirrors the CV, which is sent on request rather than published.
  */
 
 /* ------------------------------------------------------------------ types */
@@ -39,9 +39,12 @@ export interface NavLink {
 
 export interface SocialLink {
   id: SocialId;
-  /** Used as the aria-label and title on the icon-only link. */
+  /**
+   * Used to build the aria-label. There is deliberately no `href`: the profile
+   * URLs are private, so nothing linkable ships in the bundle. The icons are
+   * buttons that scroll to the contact form - see components/SocialLinks.tsx.
+   */
   label: string;
-  href: string;
 }
 
 export interface Chip {
@@ -105,7 +108,8 @@ export const site = {
   logo: { first: "PHea", accent: "Rak" },
   url: "https://www.chhuonphearak.com",
   locale: "en_US",
-  cv: "/CV_Chhuon_Phearak.pdf",
+  // The CV is no longer published as a file. "Request CV" scrolls to the
+  // contact form instead, so no PDF path exists in the markup or the bundle.
   photo: "/profile.jpg",
 } as const;
 
@@ -119,36 +123,23 @@ export const navLinks: NavLink[] = [
   { id: "contact", label: "Contact" },
 ];
 
+/** Icon order is preserved from the original link row. */
 export const socialLinks: SocialLink[] = [
-  {
-    id: "facebook",
-    label: "Facebook",
-    href: "https://www.facebook.com/share/14hJZW4upBD/?mibextid=wwXIfr",
-  },
-  {
-    id: "instagram",
-    label: "Instagram",
-    href: "https://www.instagram.com/phea_rak66",
-  },
-  {
-    id: "youtube",
-    label: "YouTube",
-    href: "https://youtube.com/@bslo_official?si=L46xZYZiIPmyz7l2",
-  },
-  { id: "telegram", label: "Telegram", href: "https://t.me/PHeaRak770" },
-  { id: "x", label: "X, formerly Twitter", href: "https://x.com/godphearak" },
-  { id: "reddit", label: "Reddit", href: "https://www.reddit.com/u/PHea_Rak_770" },
-  {
-    id: "linkedin",
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/chhuon-phearak-019b0337b",
-  },
-  { id: "whatsapp", label: "WhatsApp", href: "https://wa.me/qr/XTIPP5C47C6MM1" },
-  // TODO: replace YOUR_USERNAME with your real GitHub username.
-  { id: "github", label: "GitHub", href: "https://github.com/YOUR_USERNAME" },
-  // TODO: replace YOUR_USERNAME with your real TikTok username.
-  { id: "tiktok", label: "TikTok", href: "https://www.tiktok.com/@YOUR_USERNAME" },
+  { id: "facebook", label: "Facebook" },
+  { id: "instagram", label: "Instagram" },
+  { id: "youtube", label: "YouTube" },
+  { id: "telegram", label: "Telegram" },
+  { id: "x", label: "X, formerly Twitter" },
+  { id: "reddit", label: "Reddit" },
+  { id: "linkedin", label: "LinkedIn" },
+  { id: "whatsapp", label: "WhatsApp" },
+  { id: "github", label: "GitHub" },
+  { id: "tiktok", label: "TikTok" },
 ];
+
+/** Shown under every icon row so the click behaviour is not a surprise. */
+export const socialNote =
+  "Social profiles shared on request - message me below.";
 
 /* ------------------------------------------------------------------- hero */
 
@@ -166,7 +157,7 @@ export const hero = {
   intro:
     "I'm a final-year Electrical and Electronics Engineering student at Norton University and Deputy Section Head at the Phnom Penh Autonomous Port, where I have worked for more than four years. I design electrical and MEP systems - from 2D and 3D layouts to ELV and outdoor lighting - alongside technical studies, procurement support and executive reporting. Off the clock, I create on YouTube and dive into science, gaming and anime.",
   primaryCta: "Hire me",
-  secondaryCta: "Download CV",
+  secondaryCta: "Request CV",
   photoAlt: "Portrait of Chhuon Phearak",
 } as const;
 
@@ -190,7 +181,7 @@ export const about = {
     "Fast learning, adaptability and continuous improvement",
     "Accuracy, confidentiality and professional responsibility",
   ],
-  cta: "Download CV",
+  cta: "Request CV",
   photoAlt: "Chhuon Phearak, Electrical and MEP Engineer",
 } as const;
 
@@ -369,9 +360,12 @@ export const contact = {
   body: "I'm open to electrical and MEP engineering and planning roles. Send me a message and I'll get back to you.",
   phone: "+855 76 678 3369",
   phoneLabel: "Phone / Telegram",
-  telegram: "https://t.me/PHeaRak770",
+  // No Telegram URL here on purpose - the profile is private, like the social
+  // icons. The number stays visible as a contact detail but links nowhere.
   email: "jessnophearak@gmail.com",
   location: "Phnom Penh, Cambodia",
+  cvNote:
+    "CV available on request - send me a message and I'll email it to you.",
   cta: "Let's Chat",
   // TODO: replace YOUR_FORM_ID with your real Formspree form id.
   formspreeEndpoint: "https://formspree.io/f/YOUR_FORM_ID",

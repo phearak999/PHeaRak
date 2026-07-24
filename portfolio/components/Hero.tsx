@@ -1,12 +1,20 @@
 import Image from "next/image";
-import { FaDownload } from "react-icons/fa6";
 import { hero, site } from "@/data/content";
+import RequestCvButton from "./RequestCvButton";
 import SocialLinks from "./SocialLinks";
+import Spline3D from "./Spline3D";
 import Typewriter from "./Typewriter";
 
 export default function Hero() {
   return (
     <section id="home">
+      {/* Ambient decoration. Both glows are pure CSS and sit at z-index -1;
+          the 3D scene renders nothing at all on mobile or low-capability
+          browsers. None of the three affect layout. */}
+      <div className="hero-glow" aria-hidden="true" />
+      <div className="hero-blur-streak" aria-hidden="true" />
+      <Spline3D />
+
       <div className="main-container">
         <div className="home-img" data-aos="zoom-in">
           <Image
@@ -36,10 +44,7 @@ export default function Hero() {
             <a className="btn-link" href="#contact">
               {hero.primaryCta}
             </a>
-            <a className="btn-link ghost" href={site.cv} download>
-              {hero.secondaryCta}
-              <FaDownload aria-hidden="true" />
-            </a>
+            <RequestCvButton label={hero.secondaryCta} className="ghost" />
           </div>
         </div>
       </div>

@@ -3,12 +3,12 @@ import type { IconType } from "react-icons";
 import {
   FaBriefcase,
   FaCircleCheck,
-  FaDownload,
   FaGraduationCap,
   FaTrophy,
   FaUsers,
 } from "react-icons/fa6";
 import { about, site, type ChipIconId } from "@/data/content";
+import RequestCvButton from "./RequestCvButton";
 
 const chipIcons: Record<ChipIconId, IconType> = {
   graduation: FaGraduationCap,
@@ -65,10 +65,7 @@ export default function About() {
             </div>
 
             <div className="button">
-              <a className="btn-link" href={site.cv} download>
-                {about.cta}
-                <FaDownload aria-hidden="true" />
-              </a>
+              <RequestCvButton label={about.cta} />
             </div>
           </div>
         </div>

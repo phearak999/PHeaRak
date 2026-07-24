@@ -1,3 +1,5 @@
+"use client";
+
 import type { IconType } from "react-icons";
 import {
   FaFacebookF,
@@ -11,7 +13,8 @@ import {
   FaXTwitter,
   FaYoutube,
 } from "react-icons/fa6";
-import { socialLinks, type SocialId } from "@/data/content";
+import { socialLinks, socialNote, type SocialId } from "@/data/content";
+import scrollToContact from "@/lib/scrollToContact";
 
 const icons: Record<SocialId, IconType> = {
   facebook: FaFacebookF,
@@ -33,29 +36,37 @@ interface SocialLinksProps {
   "data-aos-delay"?: string;
 }
 
-/** The circular outlined icon row, reused in the hero, contact and footer. */
-export default function SocialLinks({
-  className,
-  ...aos
-}: SocialLinksProps) {
+/**
+ * The circular outlined icon row, reused in the hero, contact and footer.
+ *
+ * These are buttons rather than links on purpose: the profile URLs are private,
+ * so no href, title or URL string exists in the markup or the JS bundle. Each
+ * button brings the visitor to the contact form instead. `<button>` gives us
+ * Enter and Space activation and focusability for free.
+ */
+export default function SocialLinks({ className, ...aos }: SocialLinksProps) {
   return (
-    <div className={className ? `social-links ${className}` : "social-links"} {...aos}>
-      {socialLinks.map(({ id, label, href }) => {
-        const Icon = icons[id];
+    // A fragment rather than a wrapper element, so the existing `.social-links`
+    // spacing rules in every one of the three placements keep working untouched.
+    <>
+      <div className={className ? `social-links ${className}` : "social-links"} {...aos}>
+        {socialLinks.map(({ id, label }) => {
+          const Icon = icons[id];
 
-        return (
-          <a
-            key={id}
-            href={href}
-            target="_blank"
-            rel="noopener"
-            aria-label={label}
-            title={label}
-          >
-            <Icon aria-hidden="true" />
-          </a>
-        );
-      })}
-    </div>
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={scrollToContact}
+              aria-label={`${label} - contact me to connect`}
+            >
+              <Icon aria-hidden="true" />
+            </button>
+          );
+        })}
+      </div>
+
+      <p className="social-note">{socialNote}</p>
+    </>
   );
 }

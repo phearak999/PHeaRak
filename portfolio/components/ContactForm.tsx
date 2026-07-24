@@ -67,10 +67,20 @@ export default function ContactForm() {
       return;
     }
 
+    // Until a Formspree endpoint is configured, hand the message to the
+    // visitor's mail client with everything already filled in. Every social
+    // icon and both CV buttons lead here, so this path must never dead-end.
     if (!endpointConfigured) {
+      const subject = `Portfolio enquiry from ${values.name.trim()}`;
+      const body = `${values.message.trim()}\n\n---\nFrom: ${values.name.trim()}\nEmail: ${values.email.trim()}`;
+
+      window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(
+        subject,
+      )}&body=${encodeURIComponent(body)}`;
+
       setStatus({
-        kind: "error",
-        message: `The form is not connected yet. Please email ${contact.email} instead.`,
+        kind: "success",
+        message: "Opening your email app with the message ready to send.",
       });
       return;
     }
