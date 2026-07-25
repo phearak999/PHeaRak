@@ -152,10 +152,10 @@ export const hero = {
     "2D Designer for MEP (Mechanical, Electrical, and Plumbing)",
     "3D Designer for Electrical and Plumbing Systems",
     "ELV (Extra Low Voltage) and Outdoor Dialux Lighting Designer",
-    "Youtuber | Creator | Researcher | Developer | Technology Enthusiast | Gamer | Anime Enthusiast",
+    "Youtuber | Creator | Tech Enthusiast",
   ],
   intro:
-    "I'm a final-year Electrical and Electronics Engineering student at Norton University and Deputy Section Head at the Phnom Penh Autonomous Port, where I have worked for more than four years. I design electrical and MEP systems - from 2D and 3D layouts to ELV and outdoor lighting - alongside technical studies, procurement support and executive reporting. Off the clock, I create on YouTube and dive into science, gaming and anime.",
+    "I'm an Electrical and Electronics Engineering graduate of Norton University and Deputy Section Head at the Phnom Penh Autonomous Port, where I have worked for more than four years. I design electrical and MEP systems - from 2D and 3D layouts to ELV and outdoor lighting - alongside technical studies, procurement support and executive reporting. Off the clock, I create on YouTube and dive into science, gaming and anime.",
   primaryCta: "Hire me",
   secondaryCta: "Request CV",
   photoAlt: "Portrait of Chhuon Phearak",
@@ -166,7 +166,7 @@ export const hero = {
 export const about = {
   sectionTitle: "About Me",
   topic: "Engineering Is My Passion",
-  body: "I'm a final-year Electrical and Electronics Engineering student at Norton University (Batch 22) with more than four years of professional experience at the Phnom Penh Autonomous Port as Deputy Section Head of the Planning and Statistics Office. I climbed from 5th to 1st in my class across five years, and I combine hands-on technical design with real planning, procurement and coordination experience. I work equally well independently and as a team leader, I learn fast, and I care about accuracy and clear documentation.",
+  body: "I'm an Electrical and Electronics Engineering graduate of Norton University (Batch 22) with more than four years of professional experience at the Phnom Penh Autonomous Port as Deputy Section Head of the Planning and Statistics Office. I climbed from 5th to 1st in my class across five years, and I combine hands-on technical design with real planning, procurement and coordination experience. I work equally well independently and as a team leader, I learn fast, and I care about accuracy and clear documentation.",
   chips: [
     { icon: "graduation", label: "5 Years Engineering Study" },
     { icon: "briefcase", label: "4+ Years at PPAP" },
@@ -311,8 +311,10 @@ export const education = {
     {
       degree: "B.Eng. in Electrical & Electronics Engineering",
       school: "Norton University, Faculty of Sciences",
-      period: "2022 - Present",
-      note: "Batch 22. Final-year student and thesis team leader. Class Monitor (Years 3-5) and Sub-Class Monitor (Years 1-2).",
+      // TODO: confirm the graduation year - change "2026" here if the official
+      // date on your certificate differs.
+      period: "2022 - 2026",
+      note: "Batch 22. Thesis team leader. Class Monitor (Years 3-5) and Sub-Class Monitor (Years 1-2).",
     },
     {
       degree: "BIM MEP Training",

@@ -340,19 +340,27 @@ button.cancel:hover{
 /* ------------------------------------------------------------------ hero */
 
 /* Positioning context for the ambient decoration below. No z-index here on
-   purpose: adding one would create a stacking context and trap the z-index: -1
-   children behind the section instead of behind the content. */
+   purpose: adding one would create a stacking context that reshuffles the
+   explicit layer order set on the children. */
 #home{
   position: relative;
 }
 
-/* Ambient glow + layer-blur streak. Both are decoration only: absolutely
-   positioned so they cannot shift layout (no CLS), never interactive, and
-   sitting behind everything at z-index -1. */
+/* Explicit hero stacking order, bottom to top:
+     0  .hero-glow / .hero-blur-streak   background glow + layer-blur streak
+     1  .hero-3d                          the two 3D scenes (above the glow)
+     2  .main-container .content          hero text, icons, buttons (clickable)
+     200 nav                              header (above everything)
+   Every layer below the content is pointer-events: none, so clicks fall through
+   to the content and the page. */
+
+/* Ambient glow + layer-blur streak - the bottom layer, purely decorative:
+   absolutely positioned so they cannot shift layout (no CLS) and never
+   interactive. */
 .hero-glow,
 .hero-blur-streak{
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
 }
 
@@ -379,37 +387,91 @@ button.cancel:hover{
   box-shadow: 0 0 700px 15px rgba(183, 75, 75, 0.45);
 }
 
-/* The 3D scene: an ambient object on the right, behind the hero content.
-   `.content` and `.home-img` below are lifted above it so every button, link
-   and the photo stay clickable. The navbar is already at z-index 200. */
+/* The two ambient 3D scenes: robot on the left, brain on the right, both behind
+   the copy. `.content` below is lifted above them so every button and link
+   stays clickable; the navbar is already at z-index 200.
+
+   Both boxes stay fully inside the viewport. A negative offset would push a
+   wrapper past the edge, where the `overflow-x: hidden` guard on <body> clips
+   it - that is what once cut the robot's arm off at a hard vertical line. The
+   guard is correct and stays; the wrappers are what have to fit.
+
+   Full hero height on both. Each scene sits centred in its canvas, so every
+   pixel of width or height becomes empty space around it - the headroom a
+   raised, waving arm needs, since WebGL renders nothing past the canvas edge. */
 .hero-3d{
   position: absolute;
-  top: 50%;
-  right: -12%;
-  transform: translateY(-50%);
-  width: 42vw;
-  max-width: 640px;
-  height: 78%;
-  z-index: 0;
-  /* Held well back so the intro copy stays the subject and the object reads as
-     atmosphere. Raise this if you want the scene more prominent. */
+  top: 0;
+  height: 100%;
+  /* Above the glow/background (z-index 0), below the content (z-index 2). */
+  z-index: 1;
+  /* Decoration only: clicks, drags and scrolls pass straight through to the
+     content and the page. */
+  pointer-events: none;
+}
+
+/* Robot, on the left. Two things were clipping its raised waving hand:
+
+   1. TOP: the canvas top sat at y=0, behind the sticky nav (z-index 200,
+      rgba(0,0,0,0.82) over the top ~90px). The hand rose into that band and the
+      82%-opaque header painted over it - wrist to fingertips vanished. Starting
+      the canvas *below* the nav (top: 96px) means nothing it renders can ever
+      sit behind the header, whatever height the wave reaches.
+   2. LEFT: this scene renders the model in the LEFT part of its own canvas, so
+      a flush-left wrapper jams the hand against the viewport edge. The positive
+      `left` offset shifts the whole wrapper - canvas, watermark and its mask -
+      inward, opening runway on the left.
+
+   Widening the canvas (vs scaling the robot down) keeps the model a good size
+   with empty space around it to move. Increase `left` or `top` if a future
+   scene's arm reaches even further. */
+.hero-3d-left{
+  left: 4vw;
+  width: 50vw;
+  max-width: 740px;
+  top: 96px;
+  height: calc(100% - 96px);
+  /* Held back so the copy stays the subject and the scene reads as atmosphere. */
+  opacity: 0.6;
+}
+
+/* Brain, now on the right - unchanged size and opacity from before. */
+.hero-3d-right{
+  right: 1.5vw;
+  width: 34vw;
+  max-width: 480px;
+  /* Softer than the robot - it is the quieter half of the composition. */
   opacity: 0.45;
 }
 
-.hero-3d spline-viewer{
+.hero-3d canvas{
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+  outline: none;
 }
 
-/* Hide the Spline watermark badge. The component also removes the node
-   directly, in case a viewer build stops exposing this part. */
-.hero-3d spline-viewer::part(logo){
-  display: none !important;
+/* Hide the "Built with Spline" watermark.
+
+   The @splinetool/runtime draws it as a WebGL render pass (logoOverlayPass)
+   baked into the canvas pixels, not as a DOM node - so there is nothing to
+   select or remove, and the old spline-viewer ::part(logo) trick does not
+   apply. The canvas exactly fills this wrapper, so the badge always lands in
+   the wrapper's bottom-right corner at every viewport size. This masks that
+   corner with the page's own black, which is seamless against the dark hero. */
+.hero-3d::after{
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 168px;
+  height: 52px;
+  background: var(--bg);
+  pointer-events: none;
 }
 
-.main-container .content,
-.home-img{
+.main-container .content{
   position: relative;
   z-index: 2;
 }
@@ -418,7 +480,8 @@ button.cancel:hover{
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  /* The copy is now the middle column, flanked by the two scenes. */
+  justify-content: center;
   gap: 60px;
   width: 100%;
   max-width: var(--max-width);
@@ -427,34 +490,14 @@ button.cancel:hover{
   min-height: 88vh;
 }
 
-.home-img{
-  flex-shrink: 0;
-  line-height: 0;
-}
-
-.home-img img{
-  position: relative;
-  display: block;
-  width: 32vw;          /* desktop */
-  max-width: 420px;     /* source image is 800px; 420 @2x DPR is its natural ceiling */
-  height: auto;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  border-radius: 50%;
-  cursor: pointer;
-  border: 3px solid var(--accent);
-  box-shadow: 0 0 25px var(--accent);
-  transition: 0.2s linear;
-}
-
-.home-img img:hover{
-  transform: scale(1.05);
-  box-shadow: 0 0 45px var(--accent);
-}
-
 .main-container .content{
   color: var(--text);
-  max-width: 640px;
+  /* Wider than the old side-by-side column now that the photo has gone. This
+     is what lets the longest role fit on two lines instead of four, which is
+     why the typewriter no longer reserves a tall empty block. */
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
 }
 
 .main-container .content h1{
@@ -474,29 +517,35 @@ button.cancel:hover{
   color: var(--text-muted);
 }
 
+/* The copy is centred between the two scenes, so its flex rows centre too.
+   (The typewriter itself is a block and centres via the content's text-align.) */
+.main-container .social-links,
+.main-container .btn{
+  justify-content: center;
+}
+
 /* Typewriter ------------------------------------------------------------- */
 .typewriter{
-  display: flex;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 0 8px;
+  /* Block flow, not flex. As flex with flex-wrap the role became a single flex
+     item that the algorithm squeezed narrow, so break-word shattered it across
+     five lines. As a plain block the prefix, role and cursor are inline text
+     that wraps naturally to at most two lines. */
+  display: block;
   font-size: 1.5rem;
   font-weight: 600;
+  line-height: 1.35;
   color: var(--text);
   margin-top: 12px;
-  /* Reserve the tallest state at every breakpoint. Without this the block
-     collapses to one line and springs back as each role types out, shoving the
-     photo, intro and buttons down on every loop.
-
-     Measured against every intermediate typing state, not just the finished
-     strings - the tallest moment is usually mid-word, when the cursor wraps to
-     a line of its own. Re-measure if hero.roles gains a longer string. */
-  min-height: 175px;
+  /* Reserve the tallest state (two full lines) so nothing below shifts as the
+     role types out and cycles. Re-measure if a longer role is added. */
+  min-height: 68px;
 }
 
 .typewriter .typewriter-text{
   color: var(--accent);
   text-shadow: 0 0 10px var(--accent-soft);
+  /* Never let an unbroken run push past the column and get clipped. */
+  overflow-wrap: break-word;
 }
 
 .typewriter label{
@@ -1669,19 +1718,16 @@ footer .text span{
   }
 }
 
-@media (max-width: 995px){
-  .home-img img{
-    width: 70vw;        /* mobile */
-    margin-top: 4rem;
-  }
-
-  /* The 3D never loads below 900px (see Spline3D.tsx); this is the CSS backstop
-     so the hero is exactly as it was on small screens. The glows are toned down
-     rather than removed - they are cheap and do not affect layout. */
+/* The scenes never load below 1100px (see HeroScenes.tsx); this is the CSS
+   backstop, so the hero is clean centred text on tablet and mobile. The glow is
+   toned down rather than removed - it is cheap and does not affect layout. */
+@media (max-width: 1099px){
   .hero-3d{
     display: none;
   }
+}
 
+@media (max-width: 995px){
   .hero-blur-streak{
     display: none;
   }
@@ -1737,7 +1783,7 @@ footer .text span{
   }
 
   .typewriter{
-    min-height: 110px;
+    min-height: 54px;
   }
 
   .about-details .left{
@@ -1822,9 +1868,9 @@ footer .text span{
     font-size: 1rem;
   }
 
-  /* Narrow phones wrap the longest role further than a 480px one does. */
+  /* Covers the three-line worst case at ~320px; roomier phones use fewer. */
   .typewriter{
-    min-height: 125px;
+    min-height: 68px;
   }
 
   p,

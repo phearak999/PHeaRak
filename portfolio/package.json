@@ -8,6 +8,8 @@
     "start": "next start"
   },
   "dependencies": {
+    "@splinetool/react-spline": "^4.1.0",
+    "@splinetool/runtime": "^1.12.98",
     "aos": "^2.3.4",
     "next": "16.2.11",
     "react": "19.2.4",

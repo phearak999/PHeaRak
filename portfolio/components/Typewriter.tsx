@@ -53,7 +53,10 @@ export default function Typewriter() {
 
   return (
     <div className="typewriter" data-aos="fade-left" data-aos-delay="100">
-      {hero.typewriterPrefix}
+      {/* Block flow, not flex: the prefix, role and cursor are inline so the
+          role wraps naturally as one line of text. The trailing space keeps
+          "I'm a" separated from the role. */}
+      <span className="typewriter-prefix">{hero.typewriterPrefix} </span>
       <span className="typewriter-text">{text}</span>
       {/* Decorative cursor - kept as a <label> so the template CSS applies. */}
       <label aria-hidden="true">|</label>

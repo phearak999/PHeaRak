@@ -136,39 +136,52 @@ icon, edit that array and the matching entry in the `icons` map in
 
 The shared click behaviour lives in `lib/scrollToContact.ts`.
 
-### 7. Swapping the Spline 3D scene
+### 7. Swapping the Spline 3D scenes
 
-The ambient 3D object behind the hero lives in `components/Spline3D.tsx`. Two
-constants at the top of that file control it:
+The hero has two ambient 3D scenes behind the text - a brain on the left and a
+robot on the right - built with the official `@splinetool/react-spline` package.
+They are orchestrated in `components/HeroScenes.tsx`, and the two scene URLs are
+constants at the top of that file:
 
 ```ts
-const VIEWER_SRC =
-  "https://unpkg.com/@splinetool/viewer@1.12.98/build/spline-viewer.js";
-const SCENE_URL =
+const ROBOT_SCENE =
   "https://prod.spline.design/m-03XS3JZ5MtY201/scene.splinecode";
+const BRAIN_SCENE =
+  "https://prod.spline.design/IIS535-bBgh5p3Ag/scene.splinecode";
 ```
 
 To use a different scene:
 
-1. In Spline, choose File > Export > Web (Spline Viewer) and copy the scene URL -
-   it ends in `.splinecode`.
-2. Paste it over `SCENE_URL`. That is normally the only change needed.
-3. Only touch `VIEWER_SRC` if you want a newer viewer release. Pin an exact
-   version rather than using `@latest`, so an upstream change cannot alter the
-   site without you noticing.
+1. In Spline, choose Export > Code > react-spline and copy the scene URL - it
+   ends in `.splinecode`.
+2. Paste it over `ROBOT_SCENE` or `BRAIN_SCENE`. That is the only change needed.
 
-Position and size are CSS, under `.hero-3d` in `app/globals.css`.
+Position, size and opacity are CSS, under `.hero-3d-left` / `.hero-3d-right` in
+`app/globals.css`.
 
-The scene is deliberately defensive, because it must never cost you a visitor:
+The scenes are deliberately defensive, because two WebGL canvases must never
+cost you a visitor:
 
-- it is skipped entirely below 900px viewport width, under
-  `prefers-reduced-motion: reduce`, or when WebGL is unavailable
-- it is only fetched once the hero is near the viewport, during browser idle time
-- if it has not painted within 8 seconds it hides itself silently
-- it is `aria-hidden` and sits behind the hero content, so it never affects
-  layout, screen readers or clicking
+- both are skipped entirely below 1100px viewport width, under
+  `prefers-reduced-motion: reduce`, or when WebGL is unavailable - on tablet and
+  mobile the hero is clean centred text
+- they load one at a time (robot first, then the brain), only once the hero is
+  near the viewport and after the page is interactive
+- each hides itself silently if it has not loaded within 8 seconds
+- they are `aria-hidden`, `pointer-events: none`, and sit behind the hero
+  content, so they never affect layout, screen readers or clicking
 
-To remove the 3D entirely, delete the `<Spline3D />` line from
+**Watermark:** the free Spline runtime bakes a "Built with Spline" badge into the
+canvas as a WebGL pass (not a DOM node), so it cannot be removed with CSS. The
+`.hero-3d::after` rule masks that bottom-right corner with the page's own black.
+A watermark-free scene requires a paid Spline plan.
+
+**Console note:** `lib/silenceSplineNoise.ts` drops one benign `Missing property`
+log the runtime emits for a scene with a broken sound/interaction event. It is a
+dev-only message and the scene still works; the real fix is to repair that event
+in the Spline editor. Nothing else is silenced.
+
+To remove the 3D entirely, delete the `<HeroScenes />` line from
 `components/Hero.tsx`. The glow behind the hero is separate (`.hero-glow` and
 `.hero-blur-streak`, both pure CSS).
 

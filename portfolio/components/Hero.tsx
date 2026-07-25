@@ -1,32 +1,20 @@
-import Image from "next/image";
-import { hero, site } from "@/data/content";
+import { hero } from "@/data/content";
+import HeroScenes from "./HeroScenes";
 import RequestCvButton from "./RequestCvButton";
 import SocialLinks from "./SocialLinks";
-import Spline3D from "./Spline3D";
 import Typewriter from "./Typewriter";
 
 export default function Hero() {
   return (
     <section id="home">
-      {/* Ambient decoration. Both glows are pure CSS and sit at z-index -1;
-          the 3D scene renders nothing at all on mobile or low-capability
-          browsers. None of the three affect layout. */}
+      {/* Ambient decoration only. The glows are pure CSS at z-index -1; the two
+          3D scenes render nothing at all below 1100px, under reduced motion or
+          without WebGL. None of it affects layout. */}
       <div className="hero-glow" aria-hidden="true" />
       <div className="hero-blur-streak" aria-hidden="true" />
-      <Spline3D />
+      <HeroScenes />
 
       <div className="main-container">
-        <div className="home-img" data-aos="zoom-in">
-          <Image
-            src={site.photo}
-            alt={hero.photoAlt}
-            width={800}
-            height={800}
-            sizes="(max-width: 995px) 70vw, (max-width: 1312px) 32vw, 420px"
-            preload
-          />
-        </div>
-
         <div className="content">
           <h1 data-aos="fade-left">
             {hero.greeting} <span>{hero.name}</span>
