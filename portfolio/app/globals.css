@@ -471,6 +471,27 @@ button.cancel:hover{
   pointer-events: none;
 }
 
+/* Hide a stray diagonal line baked into the brain scene's top-left corner (a
+   leftover object among the dispersing particles - it cannot be removed from
+   the .splinecode from here; it needs deleting in the Spline editor and
+   re-exporting). This fades just that corner to the page's black with a soft
+   radial gradient, so the line disappears while the brain's body - which sits
+   centre-right and lower - stays fully visible and reads as a natural fade into
+   the dark. Percentage-based, so it tracks the corner at every width. */
+.hero-3d-right::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    140% 95% at 8% -12%,
+    #000 0%,
+    #000 30%,
+    rgba(0, 0, 0, 0) 62%
+  );
+}
+
 .main-container .content{
   position: relative;
   z-index: 2;
