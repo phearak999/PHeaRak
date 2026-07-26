@@ -1,5 +1,6 @@
 import { footer, navLinks, site } from "@/data/content";
 import SocialLinks from "./SocialLinks";
+import ViewCounter from "./ViewCounter";
 
 export default function Footer() {
   return (
@@ -32,6 +33,7 @@ export default function Footer() {
 
       <div className="text">
         <span>{footer.copyright}</span>
+        <ViewCounter className="view-counter-footer" />
       </div>
     </footer>
   );

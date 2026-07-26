@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { FaBars, FaXmark } from "react-icons/fa6";
 import { navLinks, site } from "@/data/content";
+import ViewCounter from "./ViewCounter";
 
 /**
  * Replaces the template's `hamburg()` / `cancel()` inline handlers with React
@@ -73,6 +74,8 @@ export default function Navbar() {
               </a>
             </div>
           ))}
+
+          <ViewCounter className="view-counter-nav" />
         </div>
 
         <button

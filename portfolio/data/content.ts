@@ -369,8 +369,6 @@ export const contact = {
   cvNote:
     "CV available on request - send me a message and I'll email it to you.",
   cta: "Let's Chat",
-  // TODO: replace YOUR_FORM_ID with your real Formspree form id.
-  formspreeEndpoint: "https://formspree.io/f/YOUR_FORM_ID",
 } as const;
 
 /* ----------------------------------------------------------------- footer */

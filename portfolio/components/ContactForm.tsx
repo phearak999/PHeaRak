@@ -19,6 +19,9 @@ interface Status {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const IDLE: Status = { kind: "idle", message: "" };
+// Matches the server-side limits in app/api/contact/route.ts.
+const MESSAGE_MIN = 20;
+const MESSAGE_MAX = 3000;
 
 function validate(values: {
   name: string;
@@ -35,8 +38,11 @@ function validate(values: {
     errors.email = "Please enter a valid email address.";
   }
 
-  if (values.message.trim().length < 10) {
-    errors.message = "Please write at least 10 characters.";
+  const messageLength = values.message.trim().length;
+  if (messageLength < MESSAGE_MIN) {
+    errors.message = `Please write at least ${MESSAGE_MIN} characters.`;
+  } else if (messageLength > MESSAGE_MAX) {
+    errors.message = `Please keep it under ${MESSAGE_MAX} characters.`;
   }
 
   return errors;
@@ -47,8 +53,8 @@ export default function ContactForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<Status>(IDLE);
   const [sending, setSending] = useState(false);
-
-  const endpointConfigured = !contact.formspreeEndpoint.includes("YOUR_FORM_ID");
+  // Honeypot: bots fill this hidden field; humans never see it.
+  const [company, setCompany] = useState("");
 
   const update = (field: keyof typeof values) => (value: string) => {
     setValues((current) => ({ ...current, [field]: value }));
@@ -67,48 +73,40 @@ export default function ContactForm() {
       return;
     }
 
-    // Until a Formspree endpoint is configured, hand the message to the
-    // visitor's mail client with everything already filled in. Every social
-    // icon and both CV buttons lead here, so this path must never dead-end.
-    if (!endpointConfigured) {
-      const subject = `Portfolio enquiry from ${values.name.trim()}`;
-      const body = `${values.message.trim()}\n\n---\nFrom: ${values.name.trim()}\nEmail: ${values.email.trim()}`;
-
-      window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(
-        subject,
-      )}&body=${encodeURIComponent(body)}`;
-
-      setStatus({
-        kind: "success",
-        message: "Opening your email app with the message ready to send.",
-      });
-      return;
-    }
-
     setSending(true);
     setStatus(IDLE);
 
     try {
-      const response = await fetch(contact.formspreeEndpoint, {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, company }),
       });
 
-      if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+      const data = (await response.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error || `Request failed: ${response.status}`);
+      }
 
       setValues({ name: "", email: "", message: "" });
       setStatus({
         kind: "success",
         message: "Thanks. Your message has been sent, I'll reply soon.",
       });
-    } catch {
+    } catch (err) {
       setStatus({
         kind: "error",
-        message: `Something went wrong. Please email ${contact.email} instead.`,
+        message:
+          err instanceof Error && err.message
+            ? `${err.message} You can also email ${contact.email}.`
+            : `Something went wrong. Please email ${contact.email} instead.`,
       });
     } finally {
       setSending(false);
@@ -176,6 +174,30 @@ export default function ContactForm() {
         <small className="error" id="message-error">
           {errors.message}
         </small>
+      </div>
+
+      {/* Honeypot - hidden from people, off the tab order, ignored by
+          autofill. A filled value marks the sender as a bot server-side. */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          left: "-9999px",
+          width: "1px",
+          height: "1px",
+          overflow: "hidden",
+        }}
+      >
+        <label htmlFor="company">Company</label>
+        <input
+          type="text"
+          id="company"
+          name="company"
+          tabIndex={-1}
+          autoComplete="off"
+          value={company}
+          onChange={(event) => setCompany(event.target.value)}
+        />
       </div>
 
       <button type="submit" className="submit-btn" disabled={sending}>

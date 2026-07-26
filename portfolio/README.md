@@ -96,32 +96,84 @@ If you ever want to publish it again, drop the PDF in `public/`, add a `cv` entr
 back to `site` in `data/content.ts`, and swap `RequestCvButton` back to an
 `<a href={site.cv} download>` in `components/Hero.tsx` and `components/About.tsx`.
 
-### 4. Connect the contact form (Formspree)
+### 4. Connect the contact form (Resend email)
 
-The form posts to Formspree, which needs no server.
+The form POSTs to `app/api/contact/route.ts`, which sends you an email with
+[Resend](https://resend.com) (free tier, works on Vercel). Server-side it
+validates the input, blocks bots with a honeypot and light per-IP rate limiting,
+escapes everything into the email, and renders any URLs the visitor typed as
+plain, non-clickable text.
 
-1. Create a free form at https://formspree.io and copy its endpoint - it looks like
-   `https://formspree.io/f/abcdwxyz`.
-2. In `data/content.ts`, set `contact.formspreeEndpoint` to that URL.
+Delivery goes **to `jessnophearak@gmail.com`** with the visitor's address set as
+**reply-to**, so you just hit Reply. To change the recipient, set
+`CONTACT_TO_EMAIL` (below) or edit the default in `app/api/contact/route.ts`.
 
-Until you do, the form validates normally but shows a message telling visitors to
-email you instead, so it never silently drops a message. The
-`mailto:jessnophearak@gmail.com` fallback under the button always works.
+**Get a key**
 
-### 5. Or send mail from the server instead (Resend)
+1. Sign up at https://resend.com (free), then Account -> API Keys -> Create.
+2. Copy the key (starts with `re_`).
 
-`app/api/contact/route.ts` is a ready-to-use Route Handler, with the Resend calls
-commented out so the project builds without the extra dependency.
+**Choose a sender (the From address)**
 
-1. `npm install resend`
-2. `cp .env.local.example .env.local` and fill in `RESEND_API_KEY` and
-   `CONTACT_TO_EMAIL`.
-3. Uncomment the two blocks marked `RESEND` in `app/api/contact/route.ts`.
-4. In `components/ContactForm.tsx`, change the `fetch` target from
-   `contact.formspreeEndpoint` to `"/api/contact"`.
+- **Easiest / testing:** leave `CONTACT_FROM_EMAIL` as `onboarding@resend.dev`.
+  It works immediately, but mail may land in spam and only sends reliably to your
+  own Resend account email.
+- **Recommended:** in Resend, Domains -> Add Domain -> verify `chhuonphearak.com`
+  (add the DNS records they show). Then set
+  `CONTACT_FROM_EMAIL="PHeaRak Website <website@chhuonphearak.com>"`. A verified
+  domain greatly improves deliverability and keeps messages out of spam.
 
-`RESEND_API_KEY` is read on the server only. Do not prefix it with `NEXT_PUBLIC_`,
-and remember to add both variables in your host's dashboard when you deploy.
+**Set the environment variables**
+
+Locally: `cp .env.local.example .env.local` and fill in:
+
+```
+RESEND_API_KEY=re_xxxxxxxx
+CONTACT_TO_EMAIL=jessnophearak@gmail.com
+CONTACT_FROM_EMAIL=PHeaRak Website <onboarding@resend.dev>
+```
+
+On Vercel: Project -> Settings -> Environment Variables, add the same three, then
+**redeploy** (env vars only apply to new deployments). `RESEND_API_KEY` is read on
+the server only - never prefix it with `NEXT_PUBLIC_`.
+
+Until `RESEND_API_KEY` is set, the form validates normally, then shows an error
+and keeps the "Prefer email? Write to jessnophearak@gmail.com" fallback visible,
+so a message is never silently lost.
+
+### 5. Visitor counter
+
+An eye icon with a view count sits in the header (desktop) and footer. The number
+is **BASELINE + REAL**:
+
+- **Baseline** (`lib/viewCounterBaseline.ts`) is a seeded, time-based number that
+  auto-grows and never goes down - the same for every visitor at any moment. Two
+  knobs at the top of that file: `LAUNCH_DATE` (when it starts from zero) and
+  `YEARLY_TOTAL` (how much it grows over the first 365 days, default 3690 ~=
+  10/day). It ticks up at uneven times and each week's shape differs.
+- **Real** interactions add on top: +1 on the first visit of a browser session,
+  and +1 the first time each different primary nav link or the Hire me / Request
+  CV button is clicked (capped at 10 per session, repeats ignored).
+
+**Shared mode (recommended) - Vercel KV / Upstash Redis**
+
+To make the real count global across all visitors:
+
+1. In the Vercel dashboard: Storage -> Create Database -> KV (Upstash Redis), free
+   tier, and connect it to this project.
+2. Vercel adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` to the project env vars
+   automatically. **Redeploy** so they take effect. (For local testing, copy the
+   same two values into `.env.local`.)
+
+The API routes are `app/api/views/route.ts` (`GET` reads the total, `POST`
+increments it).
+
+**Fallback mode (no setup)**
+
+If those env vars are absent, the widget runs in **local mode**: real additions
+are stored per-browser in `localStorage` (this browser only, not global). The
+baseline still works everywhere. Nothing crashes either way, and the widget tells
+itself which mode it is in from the API response.
 
 ### 6. Private social icons
 
@@ -199,8 +251,10 @@ To remove the 3D entirely, delete the `<HeroScenes />` line from
 1. Push the repo to GitHub.
 2. Go to https://vercel.com/new and import it.
 3. Vercel detects Next.js - leave the build settings alone and deploy.
-4. If you use the Resend route, add `RESEND_API_KEY` and `CONTACT_TO_EMAIL` under
-   Settings > Environment Variables, then redeploy.
+4. Add environment variables under Settings > Environment Variables, then
+   redeploy: `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` for the
+   contact form (section 4), and - if you want a shared view count - the
+   `KV_REST_API_URL` / `KV_REST_API_TOKEN` that the KV store adds (section 5).
 
 The free Hobby plan covers a personal portfolio.
 

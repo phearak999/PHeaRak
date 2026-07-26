@@ -1594,7 +1594,11 @@ footer{
 }
 
 footer .text{
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
   padding: 22px 30px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -1602,6 +1606,39 @@ footer .text{
 footer .text span{
   font-size: 0.9rem;
   color: var(--text-dim);
+}
+
+/* View counter ----------------------------------------------------------- */
+.view-counter{
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.view-counter svg{
+  color: var(--accent);
+  font-size: 0.95em;
+  flex-shrink: 0;
+}
+
+/* Reserve width so the count-up tween never shifts layout. */
+.view-counter-num{
+  display: inline-block;
+  min-width: 3.5ch;
+  text-align: left;
+}
+
+/* Header placement: sits after the nav links on the right (desktop only -
+   the nav links row is hidden on mobile, where the footer counter shows). */
+.view-counter-nav{
+  margin-left: 20px;
+  align-self: center;
 }
 
 /* ---------------------------------------------------------- back to top */

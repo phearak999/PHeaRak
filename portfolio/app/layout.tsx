@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import AOSInit from "@/components/AOSInit";
+import ViewTracker from "@/components/ViewTracker";
 import { hero, site } from "@/data/content";
 import "./globals.css";
 
@@ -74,6 +75,7 @@ export default function RootLayout({
     >
       <body>
         <AOSInit />
+        <ViewTracker />
         {children}
       </body>
     </html>
