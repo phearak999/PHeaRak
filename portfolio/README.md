@@ -152,8 +152,12 @@ is **BASELINE + REAL**:
   `YEARLY_TOTAL` (how much it grows over the first 365 days, default 3690 ~=
   10/day). It ticks up at uneven times and each week's shape differs.
 - **Real** interactions add on top: +1 on the first visit of a browser session,
-  and +1 the first time each different primary nav link or the Hire me / Request
-  CV button is clicked (capped at 10 per session, repeats ignored).
+  then +1 for every 3 qualifying clicks - a running tally in sessionStorage adds
+  1 only when it crosses a multiple of 3 (clicks 1 and 2 add nothing, click 3
+  adds +1, and so on). A qualifying click is any primary nav link or the Hire me
+  / Request CV button; repeat clicks count toward the tally, and the remainder
+  survives reloads within the session. Capped at 10 earned additions per session.
+  Change the ratio via `CLICKS_PER_ADD` in `components/ViewTracker.tsx`.
 
 **Shared mode (recommended) - Vercel KV / Upstash Redis**
 

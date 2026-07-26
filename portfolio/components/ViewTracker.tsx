@@ -11,10 +11,13 @@ import { setReal } from "@/lib/viewStore";
  * Real additions:
  *   - +1 on the first visit of a browser session (sessionStorage-guarded, so a
  *     refresh does not keep adding).
- *   - +1 the first time a DIFFERENT primary nav link or major CTA (Hire me /
- *     Request CV) is clicked in the session. Repeat clicks of the same target
- *     do nothing.
- *   - Capped at MAX_ADDS per session and de-duplicated, so it cannot be spammed.
+ *   - Every CLICKS_PER_ADD-th qualifying click adds +1. A qualifying click is a
+ *     primary nav link or a major CTA (Hire me / Request CV); repeat clicks of
+ *     the same target DO count toward the tally. A running clickTally is kept in
+ *     sessionStorage, so clicks 1 and 2 add nothing, click 3 adds +1, and the
+ *     remainder survives reloads/soft navigation (2 clicks now + 1 later still
+ *     earns the +1 on the 3rd). Only every 3rd click hits the API.
+ *   - Capped at MAX_ADDS earned additions per session, so it cannot be spammed.
  *
  * Mode:
  *   - "kv": POST /api/views increments a shared total across all visitors.
@@ -23,8 +26,9 @@ import { setReal } from "@/lib/viewStore";
  */
 
 const MAX_ADDS = 10; // hard cap on real additions per session
+const CLICKS_PER_ADD = 3; // every Nth qualifying click earns +1
 const SS_ADDS = "vc_adds"; // session counter of additions made
-const SS_TARGETS = "vc_targets"; // session set of unique targets counted
+const SS_TALLY = "vc_tally"; // running count of qualifying clicks this session
 const SS_VISIT = "vc_visited"; // session first-visit flag
 const LS_LOCAL_REAL = "vc_real_local"; // per-browser real count (local mode)
 
@@ -37,14 +41,6 @@ export default function ViewTracker() {
       Number(sessionStorage.getItem(key) || "0");
 
     const sessionAdds = () => readSession(SS_ADDS);
-
-    const loadTargets = (): Set<string> => {
-      try {
-        return new Set(JSON.parse(sessionStorage.getItem(SS_TARGETS) || "[]"));
-      } catch {
-        return new Set();
-      }
-    };
 
     const localReal = (): number =>
       Number(localStorage.getItem(LS_LOCAL_REAL) || "0");
@@ -94,15 +90,16 @@ export default function ViewTracker() {
     };
 
     const onClick = (event: MouseEvent) => {
-      const key = targetKey(event.target);
-      if (!key) return;
+      // Any nav link or major CTA qualifies, repeat clicks included.
+      if (!targetKey(event.target)) return;
 
-      const targets = loadTargets();
-      if (targets.has(key)) return; // already counted this session
+      // Tally every qualifying click; the counter earns +1 only when the tally
+      // reaches a multiple of CLICKS_PER_ADD. The remainder persists across
+      // reloads/soft navigation because it lives in sessionStorage.
+      const tally = readSession(SS_TALLY) + 1;
+      sessionStorage.setItem(SS_TALLY, String(tally));
 
-      targets.add(key);
-      sessionStorage.setItem(SS_TARGETS, JSON.stringify([...targets]));
-      void addReal();
+      if (tally % CLICKS_PER_ADD === 0) void addReal();
     };
 
     // Boot: learn the mode and seed the store, then handle the first visit.

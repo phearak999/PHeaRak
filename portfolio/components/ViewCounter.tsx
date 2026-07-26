@@ -3,20 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 import { FaEye } from "react-icons/fa6";
 import { computeBaseline } from "@/lib/viewCounterBaseline";
-import { getReal, subscribeReal } from "@/lib/viewStore";
+import { getReal } from "@/lib/viewStore";
 
 /**
  * Visitor counter widget: an eye icon plus BASELINE (seeded, time-based, from
  * lib/viewCounterBaseline) + REAL (genuine interactions, from lib/viewStore).
  *
  * The number is only rendered after mount, so the server and first client
- * render match (no hydration mismatch from render-time clock drift). It updates
- * live every few seconds and tweens gently up when it increases. Width is
- * reserved so there is no layout shift.
+ * render match (no hydration mismatch from render-time clock drift). A short
+ * interval polls the live target and eases the shown value toward it, so the
+ * baseline ticks on its own and real additions count up gently. It only
+ * re-renders when the rounded value actually changes. A timer (not rAF) is used
+ * so it keeps working even when the tab is backgrounded. Width is reserved (CSS)
+ * so there is no layout shift.
  */
 
-const TICK_MS = 3000; // recompute the baseline this often
-const TWEEN_MS = 700; // count-up duration when the total rises
+// How often the shown value steps toward the target, and how long a jump takes
+// to count up. Baseline drift (<=1) snaps rather than crawling.
+const STEP_MS = 80;
+const EASE_MS = 600;
 
 function target(): number {
   return computeBaseline(Date.now()) + getReal();
@@ -24,47 +29,34 @@ function target(): number {
 
 export default function ViewCounter({ className }: { className?: string }) {
   const [display, setDisplay] = useState<number | null>(null);
-  const displayRef = useRef<number | null>(null);
-  const rafRef = useRef<number | null>(null);
+  const shownRef = useRef<number>(0);
 
   useEffect(() => {
-    displayRef.current = display;
-  }, [display]);
+    // Start at the true target so the first paint is correct (no long count-up
+    // from zero); later increases ease in.
+    shownRef.current = target();
+    setDisplay(Math.round(shownRef.current));
 
-  useEffect(() => {
-    let cancelled = false;
+    let last = performance.now();
 
-    // Tween the shown value from its current point up to `to`.
-    const tweenTo = (to: number) => {
-      const from = displayRef.current ?? to;
-      if (from === to) {
-        setDisplay(to);
-        return;
-      }
-      const start = performance.now();
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    const id = setInterval(() => {
+      const now = performance.now();
+      const to = target();
+      const from = shownRef.current;
+      const dt = now - last;
+      last = now;
 
-      const step = (now: number) => {
-        const t = Math.min(1, (now - start) / TWEEN_MS);
-        const eased = 1 - Math.pow(1 - t, 3); // ease-out
-        const value = Math.round(from + (to - from) * eased);
-        setDisplay(value);
-        if (t < 1 && !cancelled) rafRef.current = requestAnimationFrame(step);
-      };
-      rafRef.current = requestAnimationFrame(step);
-    };
+      const next =
+        Math.abs(to - from) < 0.5
+          ? to
+          : from + (to - from) * Math.min(1, dt / EASE_MS);
+      shownRef.current = next;
 
-    // First paint after mount, then keep it live.
-    setDisplay(target());
-    const interval = setInterval(() => tweenTo(target()), TICK_MS);
-    const unsubscribe = subscribeReal(() => tweenTo(target()));
+      const rounded = Math.round(next);
+      setDisplay((prev) => (prev === rounded ? prev : rounded));
+    }, STEP_MS);
 
-    return () => {
-      cancelled = true;
-      clearInterval(interval);
-      unsubscribe();
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
+    return () => clearInterval(id);
   }, []);
 
   const label =

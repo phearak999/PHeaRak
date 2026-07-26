@@ -3,22 +3,29 @@
  * ViewCounter widgets (header + footer) and the single ViewTracker all stay in
  * sync in the browser without prop drilling. The baseline half is computed
  * independently by each widget from the clock; only this real half is shared.
+ *
+ * State is anchored on globalThis so it is a true singleton even if the bundler
+ * evaluates this module in more than one client chunk - every importer reads and
+ * writes the same value. The widgets poll getReal() on their animation frame, so
+ * no subscription is needed.
  */
 
-let real = 0;
-const listeners = new Set<(value: number) => void>();
+interface ViewState {
+  real: number;
+}
+
+const globalRef = globalThis as typeof globalThis & {
+  __phearakViewStore?: ViewState;
+};
+
+const state: ViewState =
+  globalRef.__phearakViewStore ??
+  (globalRef.__phearakViewStore = { real: 0 });
 
 export function getReal(): number {
-  return real;
+  return state.real;
 }
 
 export function setReal(value: number): void {
-  if (value === real) return;
-  real = value;
-  listeners.forEach((fn) => fn(real));
-}
-
-export function subscribeReal(fn: (value: number) => void): () => void {
-  listeners.add(fn);
-  return () => listeners.delete(fn);
+  state.real = value;
 }
